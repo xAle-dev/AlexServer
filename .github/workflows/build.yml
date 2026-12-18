@@ -1,0 +1,43 @@
+name: Build Aurora Lyrics
+
+on:
+  push:
+    branches: [aurora-lyrics-ci]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout build inputs
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle 9.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2'
+      - name: Build with Fabric Loom
+        shell: bash
+        run: |
+          set -euxo pipefail
+          unzip aurora-source.zip -d project
+          cd project
+          gradle --no-daemon clean build
+          mkdir -p ../dist
+          JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*sources*' ! -name '*dev*' | head -n 1)"
+          test -n "$JAR"
+          cp "$JAR" ../dist/aurora-lyrics-1.0.1+1.21.11.jar
+      - name: Upload compiled remapped mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aurora-Lyrics-1.0.1+1.21.11
+          path: dist/aurora-lyrics-1.0.1+1.21.11.jar
+          if-no-files-found: error
+          retention-days: 30
