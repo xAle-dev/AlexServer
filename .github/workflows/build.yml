@@ -40,6 +40,25 @@ jobs:
           mkdir -p project
           tar -xzf aurora-source.tar.gz -C project
           cd project
+          python3 - <<'PY'
+          from pathlib import Path
+          settings = Path("settings.gradle")
+          settings.write_text(settings.read_text().replace(
+              "RepositoriesMode.FAIL_ON_PROJECT_REPOS",
+              "RepositoriesMode.PREFER_PROJECT"
+          ))
+          build = Path("build.gradle")
+          source = build.read_text()
+          if "\nrepositories {" not in source:
+              source = source.replace(
+                  "group = project.maven_group\n",
+                  "group = project.maven_group\n\nrepositories {\n"
+                  "    maven { url = 'https://maven.fabricmc.net/' }\n"
+                  "    mavenCentral()\n"
+                  "}\n"
+              )
+          build.write_text(source)
+          PY
           gradle --no-daemon clean build
           mkdir -p ../dist
           JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*sources*' ! -name '*dev*' | head -n 1)"
