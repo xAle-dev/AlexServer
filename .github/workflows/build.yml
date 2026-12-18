@@ -58,6 +58,26 @@ jobs:
                   "}\n"
               )
           build.write_text(source)
+          for rel in [
+              "src/main/java/dev/aurora/lyrics/ui/AuroraScreen.java",
+              "src/main/java/dev/aurora/lyrics/client/AuroraHud.java",
+          ]:
+              path = Path(rel)
+              java = path.read_text()
+              java = java.replace(
+                  "import net.minecraft.class_2960;\n",
+                  "import net.minecraft.class_2960;\nimport net.minecraft.class_11719;\n"
+              )
+              java = java.replace(
+                  "class_2583.field_24360.method_27704(class_2960.method_60655(parts[0], parts[1]))",
+                  "class_2583.field_24360.method_27704(new class_11719.class_11721(class_2960.method_60655(parts[0], parts[1])))"
+              )
+              path.write_text(java)
+          props = Path("gradle.properties")
+          props.write_text(props.read_text().replace(
+              "org.gradle.configuration-cache=true",
+              "org.gradle.configuration-cache=false"
+          ))
           PY
           gradle --no-daemon clean build
           mkdir -p ../dist
