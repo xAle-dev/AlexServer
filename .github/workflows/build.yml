@@ -23,6 +23,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
+      - name: Inspect uploaded source chunks
+        run: |
+          set -euxo pipefail
+          for f in aurora-source.tar.part*.b64; do
+            printf '%s ' "$f"
+            wc -c < "$f"
+            sha256sum "$f"
+          done
       - name: Build with Fabric Loom
         shell: bash
         run: |
