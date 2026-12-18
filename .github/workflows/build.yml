@@ -27,7 +27,9 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          unzip aurora-source.zip -d project
+          cat aurora-source.tar.part*.b64 | base64 --decode > aurora-source.tar.gz
+          mkdir -p project
+          tar -xzf aurora-source.tar.gz -C project
           cd project
           gradle --no-daemon clean build
           mkdir -p ../dist
